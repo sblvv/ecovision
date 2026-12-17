@@ -33,6 +33,43 @@ jobs:
         run: flutter create --org com.ecovision --project-name ecovision --platforms android .
       - name: Удаляем шаблонный тест (несовместим с проектом)
         run: rm -f test/widget_test.dart
+      - name: Отключаем lint-vital в release (обход бага lint в зависимостях)
+        run: |
+          python3 - <<'PY'
+          import os, glob
+          # Disable lintVital tasks in all subprojects (crash happens in camera_android_camerax dependency)
+          for name in ('android/build.gradle.kts', 'android/build.gradle'):
+              if not os.path.exists(name):
+                  continue
+              s = open(name, encoding='utf-8').read()
+              marker = 'lintVital'
+              if marker in s:
+                  print('already patched', name)
+                  break
+              if name.endswith('.kts'):
+                  patch = '''
+
+          subprojects {
+              tasks.matching { it.name.contains("lintVital") }.configureEach {
+                  enabled = false
+              }
+          }
+          '''
+              else:
+                  patch = '''
+
+          subprojects {
+              tasks.matching { it.name.contains("lintVital") }.configureEach {
+                  enabled = false
+              }
+          }
+          '''
+              open(name, 'a', encoding='utf-8').write(patch)
+              print('patched', name)
+              break
+          else:
+              print('no root gradle file found')
+          PY
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Сборка APK
