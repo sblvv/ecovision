@@ -1,0 +1,7 @@
+{
+  "cloud_backend_url": "",
+  "default_local_port": 8000,
+  "plantnet_project": "all",
+  "request_timeout_seconds": 90,
+  "privacy_policy_url": ""
+}

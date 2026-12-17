@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Облачный сервер работает по HTTPS. Локальный сервер на ноутбуке
+     работает по HTTP внутри Wi-Fi сети, поэтому открытый трафик разрешён. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
